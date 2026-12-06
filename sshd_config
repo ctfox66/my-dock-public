@@ -1,0 +1,35 @@
+# /etc/ssh/sshd_config —— 容器内 sshd，仅用于反向隧道落地后的登录
+#
+# 硬性约束：只允许证书登录，证书已固定在镜像 /root/.ssh/authorized_keys。
+# 密码登录、空密码、键盘交互一律关闭；端口固定 22。
+
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# 只允许 root 用证书登录
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+# 注意：Alpine 的 openssh 是不带 PAM 的构建，写 UsePAM / PrintLastLog 会报
+# "Unsupported option"。这两个选项在这里无效且会刷警告，故不声明。
+
+AllowTcpForwarding yes
+GatewayPorts no
+X11Forwarding no
+AllowAgentForwarding no
+PermitTunnel no
+
+PrintMotd no
+UseDNS no
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+Subsystem sftp internal-sftp
+AcceptEnv LANG LC_*

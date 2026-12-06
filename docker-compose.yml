@@ -1,0 +1,28 @@
+services:
+  l-docker:
+    build: .
+    container_name: l-docker
+    ports:
+      # xray 直接监听 $PORT，本地运行时把同一个端口映射出去
+      - "${PORT:-8080}:${PORT:-8080}"
+    environment:
+      - PORT=${PORT:-8080}
+      # ---- VLESS 节点 UUID（必填，节点唯一凭证，不入仓库）----
+      - XRAY_UUID=${XRAY_UUID:?XRAY_UUID is required}
+      # ---- Komari 监控（KORIMA_ENDPOINT 必填，端点/令牌不固化）----
+      - KORIMA_ENDPOINT=${KORIMA_ENDPOINT:?KORIMA_ENDPOINT is required}
+      - KORIMA_TOKEN=${KORIMA_TOKEN:-}
+      # ---- Cloudflare Tunnel（SSH 入口）；留空则不开隧道 ----
+      - CF_TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}
+      # 隧道传输协议：quic（默认，UDP 443）或 http2（TCP 443，平台限制 UDP 时用）
+      - CF_TUNNEL_TRANSPORT=${CF_TUNNEL_TRANSPORT:-quic}
+    volumes:
+      - ./logs:/var/log
+    restart: unless-stopped
+    healthcheck:
+      # xray 对 / 返回 404，所以探测端口是否在监听，而不是看 HTTP 状态码
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 $${PORT:-8080} || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

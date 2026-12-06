@@ -1,0 +1,35 @@
+# Git 相关
+.git
+.gitignore
+.github
+
+# IDE / 编辑器
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+logs/
+*.tmp
+*.temp
+.tmp
+
+# 本地 secrets（绝不进镜像）
+secrets/
+.env
+.env.*
+
+# 文档（构建时不需要）
+README.md
+docs/
+
+# 其他
+.dockerignore
+Dockerfile.bak
