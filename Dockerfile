@@ -1,20 +1,15 @@
-FROM alpine:latest
-
-# 构建目标架构（用于选择 xray / komari-agent 的对应二进制）
-ARG TARGETARCH=amd64
-
 # 第一阶段：编译健康检查代理（仅标准库，CGO 关闭后约 6 MB）
 FROM golang:1.24-alpine AS proxybuild
 WORKDIR /src
 COPY proxy/go.mod ./
 COPY proxy/main.go ./
-ARG TARGETARCH=amd64
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} \
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH="${TARGETARCH:-amd64}" \
     go build -trimpath -ldflags="-s -w" -o /health-proxy .
 
 FROM alpine:latest
 
-ARG TARGETARCH=amd64
+ARG TARGETARCH
 
 # 安装 openssh（容器内 sshd）、openssl、curl、bash、unzip
 RUN apk update && \
@@ -27,7 +22,7 @@ RUN mkdir -p /var/log /var/run/sshd /root/.ssh /etc/xray && \
     chmod 700 /root/.ssh
 
 # 下载 Xray-core（支持 VLESS + XHTTP），按目标架构选择对应包
-RUN case "${TARGETARCH}" in \
+RUN TARGETARCH="${TARGETARCH:-amd64}"; case "${TARGETARCH}" in \
       amd64) XRAY_ARCH=64 ;; \
       arm64) XRAY_ARCH=arm64-v8a ;; \
       arm)   XRAY_ARCH=arm32-v7a ;; \
@@ -45,7 +40,7 @@ RUN case "${TARGETARCH}" in \
 # RUN mkdir -p /usr/local/share/xray
 
 # 安装 cloudflared（SSH 入口隧道，按目标架构选择二进制）
-RUN case "${TARGETARCH}" in \
+RUN TARGETARCH="${TARGETARCH:-amd64}"; case "${TARGETARCH}" in \
       amd64) CF_ARCH=amd64 ;; \
       arm64) CF_ARCH=arm64 ;; \
       arm)   CF_ARCH=arm ;; \
@@ -59,7 +54,7 @@ RUN case "${TARGETARCH}" in \
 
 # 下载并安装 komari-agent（自维护 fork，按目标架构选择二进制）
 # fork 的 release 资产名固定为 komari-agent-linux-<arch>，armv7 对应 arm
-RUN case "${TARGETARCH}" in \
+RUN TARGETARCH="${TARGETARCH:-amd64}"; case "${TARGETARCH}" in \
       amd64) ARCH=amd64 ;; \
       arm64) ARCH=arm64 ;; \
       arm)   ARCH=arm ;; \
