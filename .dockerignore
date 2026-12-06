@@ -33,3 +33,6 @@ docs/
 # 其他
 .dockerignore
 Dockerfile.bak
+
+# 本地部署指引（含真实参数，不进镜像）
+部署指引.md
