@@ -103,6 +103,9 @@ SSH 登录公钥固定进镜像；**节点 UUID**、Komari 端点/令牌、SSH �
 | `KORIMA_ENDPOINT` | Komari Agent 端点（**必填**） | 无 |
 | `KORIMA_TOKEN` | Komari Agent 令牌；留空则不启动 agent | 无 |
 | `KORIMA_ARGS` | 追加给 komari-agent 的参数，如 `--protocol-version 1 --disable-compression` | 空 |
+
+> **同一 token 只能给一个实例用**：两个容器共用一个 `KORIMA_TOKEN` 时，面板会把后连上的踢掉，
+> 日志表现为 `WebSocket read error: close 1006` 每 2 秒重连一次。多开就给每个实例单独建节点/token。
 | `CF_TUNNEL_TOKEN` | Cloudflare Tunnel token；留空则不开隧道（无 SSH 入口） | 无 |
 | `CF_TUNNEL_TRANSPORT` | 隧道传输协议：`quic` 或 `http2` | `quic` |
 | `PORT` | health-proxy 监听端口（平台通常自动注入） | `8080` |
